@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>A Little Journey Through Our Memories</title>
+    <meta
+      name="description"
+      content="A personal digital scrapbook, time capsule, and heartfelt birthday surprise."
+    />
+
+    <!-- Google Fonts: Cormorant Garamond (editorial serif), Plus Jakarta Sans (clean body), Caveat (handwritten captions & letter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Subtle paper texture & floating ambient canvas -->
+    <div class="paper-grain" aria-hidden="true"></div>
+    <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+    <!-- Soft ambient background blobs -->
+    <div class="ambient-glow ambient-glow--one" aria-hidden="true"></div>
+    <div class="ambient-glow ambient-glow--two" aria-hidden="true"></div>
+    <div class="ambient-glow ambient-glow--three" aria-hidden="true"></div>
+
+    <!-- Subtle top journey progress bar (visible during Stage 3) -->
+    <div id="journey-progress-bar" class="journey-progress" aria-hidden="true">
+      <div class="journey-progress__fill" id="journey-progress-fill"></div>
+    </div>
+
+    <!-- Floating Chapter Navigator (Desktop, Stage 3) -->
+    <nav
+      id="chapter-nav"
+      class="chapter-nav"
+      aria-label="Story chapters"
+      hidden
+    ></nav>
+
+    <!-- Background Music Player (starts after unlock, loops with smooth fade in/out) -->
+    <audio id="bg-music" preload="auto"></audio>
+    <div id="music-pill" class="music-pill" hidden>
+      <button
+        type="button"
+        id="music-toggle"
+        class="music-pill__btn"
+        aria-label="Pause background music"
+        aria-pressed="false"
+      >
+        <span class="music-bars" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+        <span class="music-pill__label" id="music-pill-label">Our Song</span>
+        <span class="music-pill__state" id="music-pill-state">Playing</span>
+      </button>
+    </div>
+
+    <main id="app" class="app-shell">
+      <!-- ===================================================================
+           STAGE 1 — THE SECRET GATE
+           =================================================================== -->
+      <section
+        id="stage-gate"
+        class="stage stage--active stage--centered"
+        aria-labelledby="gate-heading"
+      >
+        <div class="gate-card glass-paper">
+          <!-- Delicate botanical flourish -->
+          <div class="flourish" aria-hidden="true">
+            <svg
+              viewBox="0 0 120 28"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M10 14C28 14 42 14 54 14M66 14C78 14 92 14 110 14"
+                stroke="currentColor"
+                stroke-width="0.9"
+                stroke-linecap="round"
+                opacity="0.45"
+              />
+              <path
+                d="M60 6C57.5 10.5 55.5 12.2 52 14C55.5 15.8 57.5 17.5 60 22C62.5 17.5 64.5 15.8 68 14C64.5 12.2 62.5 10.5 60 6Z"
+                fill="currentColor"
+                opacity="0.65"
+              />
+              <circle cx="38" cy="14" r="1.6" fill="currentColor" opacity="0.45" />
+              <circle cx="82" cy="14" r="1.6" fill="currentColor" opacity="0.45" />
+            </svg>
+          </div>
+
+          <p class="eyebrow" id="gate-eyebrow"></p>
+          <h1 class="display-heading" id="gate-heading"></h1>
+          <p class="subheading" id="gate-subheading"></p>
+
+          <div class="gate-divider" aria-hidden="true">
+            <span></span>
+            <small>♡</small>
+            <span></span>
+          </div>
+
+          <!-- Step 1: Yes / No Quiz -->
+          <div id="gate-step-quiz" class="gate-step gate-step--active">
+            <p class="gate-prompt" id="quiz-question"></p>
+
+            <div class="gate-actions">
+              <button
+                type="button"
+                id="btn-quiz-yes"
+                class="btn btn--primary"
+              ></button>
+              <button
+                type="button"
+                id="btn-quiz-no"
+                class="btn btn--secondary"
+              ></button>
+            </div>
+
+            <p
+              id="quiz-feedback"
+              class="gate-feedback"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </div>
+
+          <!-- Step 2: Password Protection -->
+          <div id="gate-step-password" class="gate-step" hidden>
+            <div class="lock-emblem" id="lock-emblem" aria-hidden="true">
+              <svg
+                viewBox="0 0 36 36"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  x="8"
+                  y="16"
+                  width="20"
+                  height="14"
+                  rx="4"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                />
+                <path
+                  class="lock-shackle"
+                  d="M12.5 16V12C12.5 8.96 14.96 6.5 18 6.5C21.04 6.5 23.5 8.96 23.5 12V16"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+                <circle cx="18" cy="22.5" r="1.75" fill="currentColor" />
+              </svg>
+            </div>
+
+            <p class="gate-prompt" id="password-prompt"></p>
+
+            <form id="password-form" class="password-form" novalidate>
+              <div class="password-field-wrap" id="password-field-wrap">
+                <input
+                  type="password"
+                  id="password-input"
+                  class="password-input"
+                  autocomplete="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  aria-label="Secret password"
+                />
+                <button
+                  type="button"
+                  id="toggle-password"
+                  class="password-toggle"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  <!-- Eye Open Icon -->
+                  <svg
+                    class="icon-eye icon-eye--show"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2.5 12C4.6 7.9 8 5.75 12 5.75C16 5.75 19.4 7.9 21.5 12C19.4 16.1 16 18.25 12 18.25C8 18.25 4.6 16.1 2.5 12Z"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="3"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    />
+                  </svg>
+                  <!-- Eye Closed Icon -->
+                  <svg
+                    class="icon-eye icon-eye--hide"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3.5 3.5L20.5 20.5"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                    <path
+                      d="M9.88 9.88A3 3 0 0 0 14.12 14.12"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                    <path
+                      d="M6.4 6.6C4.7 7.8 3.4 9.7 2.5 12C4.6 16.1 8 18.25 12 18.25C13.9 18.25 15.6 17.75 17.1 16.85"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                    <path
+                      d="M10.3 5.9C10.85 5.8 11.42 5.75 12 5.75C16 5.75 19.4 7.9 21.5 12C20.85 13.3 20.05 14.45 19.1 15.4"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+
+              <button
+                type="submit"
+                id="btn-password-submit"
+                class="btn btn--primary btn--full"
+              ></button>
+            </form>
+
+            <p
+              id="password-feedback"
+              class="gate-feedback"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           STAGE 2 — THE BEGINNING OF OUR STORY
+           =================================================================== -->
+      <section
+        id="stage-welcome"
+        class="stage stage--centered"
+        aria-labelledby="welcome-heading"
+        hidden
+      >
+        <div class="welcome-frame">
+          <div class="welcome-arch" aria-hidden="true"></div>
+          <div class="welcome-content">
+            <span class="date-stamp welcome-stamp" id="welcome-eyebrow"></span>
+            <h1
+              class="display-heading display-heading--hero"
+              id="welcome-heading"
+            ></h1>
+            <p class="subheading subheading--wide" id="welcome-subheading"></p>
+
+            <div class="welcome-cta">
+              <button
+                type="button"
+                id="btn-start-journey"
+                class="btn btn--primary btn--lg"
+              ></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           STAGE 3 — OUR JOURNEY (INTERACTIVE TIMELINE & SCRAPBOOK GALLERY)
+           =================================================================== -->
+      <section
+        id="stage-journey"
+        class="stage stage--flow"
+        aria-labelledby="journey-title"
+        hidden
+      >
+        <!-- Journey Header -->
+        <header class="journey-header reveal">
+          <p class="eyebrow" id="journey-eyebrow"></p>
+          <h1 class="display-heading display-heading--xl" id="journey-title"></h1>
+          <p class="subheading subheading--wide" id="journey-subtitle"></p>
+          <div class="scroll-cue" aria-hidden="true">
+            <span>scroll gently</span>
+            <div class="scroll-cue__line"></div>
+          </div>
+        </header>
+
+        <!-- Interactive Chronological Timeline -->
+        <div class="timeline" id="timeline-container">
+          <div class="timeline__spine" aria-hidden="true"></div>
+          <!-- Chapters injected dynamically from config.js -->
+        </div>
+
+        <!-- Scrapbook Photo Gallery -->
+        <section
+          class="scrapbook-gallery"
+          aria-labelledby="gallery-title"
+          id="scrapbook-gallery"
+        >
+          <div class="gallery-header reveal">
+            <p class="eyebrow" id="gallery-eyebrow"></p>
+            <h2 class="display-heading display-heading--lg" id="gallery-title"></h2>
+            <p class="subheading" id="gallery-subtitle"></p>
+          </div>
+
+          <div class="gallery-grid" id="gallery-grid">
+            <!-- Polaroids injected dynamically from config.js -->
+          </div>
+        </section>
+
+        <!-- Transition CTA to Stage 4 -->
+        <div class="journey-footer reveal">
+          <div class="flourish" aria-hidden="true">
+            <svg
+              viewBox="0 0 120 28"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M10 14H52M68 14H110"
+                stroke="currentColor"
+                stroke-width="0.9"
+                stroke-linecap="round"
+                opacity="0.4"
+              />
+              <path
+                d="M60 7C58 11 56 12.5 53 14C56 15.5 58 17 60 21C62 17 64 15.5 67 14C64 12.5 62 11 60 7Z"
+                fill="currentColor"
+                opacity="0.6"
+              />
+            </svg>
+          </div>
+          <p class="handwritten-cue">one last page left in this little book...</p>
+          <button
+            type="button"
+            id="btn-to-pause"
+            class="btn btn--primary btn--lg"
+          ></button>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           STAGE 4 — A LITTLE PAUSE BEFORE THE SURPRISE
+           =================================================================== -->
+      <section
+        id="stage-pause"
+        class="stage stage--centered"
+        aria-labelledby="pause-heading"
+        hidden
+      >
+        <div class="pause-container">
+          <p class="eyebrow" id="pause-eyebrow"></p>
+          <h1 class="display-heading display-heading--hero" id="pause-heading"></h1>
+          <p class="subheading subheading--wide" id="pause-subheading"></p>
+
+          <!-- Interactive Handcrafted Linen Envelope -->
+          <div class="envelope-stage">
+            <button
+              type="button"
+              id="envelope-trigger"
+              class="envelope"
+              aria-label="Open your birthday letter"
+            >
+              <div class="envelope__back"></div>
+              <div class="envelope__letter-peek">
+                <span class="envelope__letter-lines"></span>
+                <span class="envelope__letter-heart">♡</span>
+                <span class="envelope__letter-lines envelope__letter-lines--short"></span>
+              </div>
+              <div class="envelope__front-left"></div>
+              <div class="envelope__front-right"></div>
+              <div class="envelope__front-bottom">
+                <span class="envelope__address" id="envelope-to"></span>
+              </div>
+              <div class="envelope__flap"></div>
+              <div class="wax-seal" aria-hidden="true">
+                <span class="wax-seal__inner">♡</span>
+              </div>
+            </button>
+            <p class="envelope-hint" id="envelope-hint"></p>
+          </div>
+
+          <button
+            type="button"
+            id="btn-open-surprise"
+            class="btn btn--primary btn--lg"
+          ></button>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           STAGE 5 — THE BIRTHDAY LETTER
+           =================================================================== -->
+      <section
+        id="stage-letter"
+        class="stage stage--flow stage--letter-view"
+        aria-labelledby="letter-heading"
+        hidden
+      >
+        <div class="letter-wrapper">
+          <article class="letter-paper">
+            <!-- Corner botanical ornaments -->
+            <span class="letter-corner letter-corner--tl" aria-hidden="true"></span>
+            <span class="letter-corner letter-corner--tr" aria-hidden="true"></span>
+            <span class="letter-corner letter-corner--bl" aria-hidden="true"></span>
+            <span class="letter-corner letter-corner--br" aria-hidden="true"></span>
+
+            <!-- Decorative postmark / date stamp -->
+            <div class="letter-meta">
+              <span class="date-stamp" id="letter-date"></span>
+              <span class="letter-postmark" aria-hidden="true">
+                <span>SEALED WITH LOVE</span>
+                <strong>♡</strong>
+              </span>
+            </div>
+
+            <!-- Main Birthday Heading -->
+            <header class="letter-header">
+              <h1 class="letter-heading" id="letter-heading"></h1>
+              <div class="letter-underline" aria-hidden="true"></div>
+            </header>
+
+            <!-- Handwritten-style Letter Body -->
+            <div class="letter-body">
+              <p class="letter-salutation" id="letter-salutation"></p>
+              <div class="letter-paragraphs" id="letter-paragraphs"></div>
+            </div>
+
+            <!-- Closing & Decorative Wax Seal Signature -->
+            <footer class="letter-footer">
+              <div class="letter-signoff">
+                <p class="letter-closing" id="letter-closing"></p>
+                <p class="letter-signature" id="letter-signature"></p>
+              </div>
+
+              <div class="letter-wax-emblem" aria-hidden="true">
+                <div class="wax-seal wax-seal--static">
+                  <span class="wax-seal__inner">♡</span>
+                </div>
+              </div>
+            </footer>
+
+            <!-- Keepsake P.S. Note -->
+            <p class="letter-ps" id="letter-ps"></p>
+          </article>
+
+          <!-- Interactive Birthday Wish & Replay Actions -->
+          <div class="letter-actions">
+            <div class="wish-box">
+              <button
+                type="button"
+                id="btn-make-wish"
+                class="btn btn--primary"
+              ></button>
+              <p
+                id="wish-feedback"
+                class="wish-feedback"
+                role="status"
+                aria-live="polite"
+              ></p>
+            </div>
+
+            <div class="letter-secondary-actions">
+              <button
+                type="button"
+                id="btn-revisit-journey"
+                class="btn btn--ghost"
+              ></button>
+              <button
+                type="button"
+                id="btn-replay-envelope"
+                class="btn btn--ghost"
+              ></button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =====================================================================
+         PHOTO LIGHTBOX MODAL (for clicking any timeline or gallery photo)
+         ===================================================================== -->
+    <div
+      id="lightbox"
+      class="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lightbox-caption"
+      hidden
+    >
+      <div class="lightbox__backdrop" id="lightbox-backdrop"></div>
+      <div class="lightbox__card">
+        <button
+          type="button"
+          id="lightbox-close"
+          class="lightbox__close"
+          aria-label="Close photo"
+        >
+          ×
+        </button>
+
+        <div class="lightbox__media">
+          <img id="lightbox-img" src="" alt="" />
+        </div>
+
+        <div class="lightbox__meta">
+          <span class="date-stamp" id="lightbox-date"></span>
+          <p class="lightbox__caption" id="lightbox-caption"></p>
+          <p class="lightbox__note" id="lightbox-note"></p>
+        </div>
+
+        <div class="lightbox__nav">
+          <button
+            type="button"
+            id="lightbox-prev"
+            class="lightbox__nav-btn"
+            aria-label="Previous photo"
+          >
+            ← Prev
+          </button>
+          <span class="lightbox__counter" id="lightbox-counter"></span>
+          <button
+            type="button"
+            id="lightbox-next"
+            class="lightbox__nav-btn"
+            aria-label="Next photo"
+          >
+            Next →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
